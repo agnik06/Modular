@@ -1,0 +1,18 @@
+--- pdt_impl.cpp.orig
++++ pdt_impl.cpp
+@@ -1077,7 +1077,7 @@
+     outroi_info.numOfBoxes = 0;
+ 
+-    bool execute_status = execute(image_buffer, width, height, image_rotation, image_format);
++    bool execute_status = execute_with_tracking(image_buffer, width, height, image_rotation, image_format);
+     #ifdef DUMPBOX
+       LOGV("VZ Debug execute_starttracking Execute status: =[%s]", execute_status ? "true": "failed");
+     #endif
+@@ -1146,7 +1146,7 @@
+     outroi_info.numOfBoxes = 0;
+ 
+-    bool execute_status = execute(image_buffer, m_imgWidth, m_imgheight, m_rotation, m_image_format);
++    bool execute_status = execute_with_tracking(image_buffer, m_imgWidth, m_imgheight, m_rotation, m_image_format);
+     #ifdef DUMPBOX
+       LOGV("VZ Debug execute_keeptracking Execute status: =[%s]", execute_status ? "true": "failed");
+     #endif

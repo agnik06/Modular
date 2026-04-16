@@ -1,0 +1,236 @@
+
+
+2026-01-15 17:09:28.853 16690-16856 snap_aidl_v6            vizinsight.atl.videoautofocus        I  01_5_Preview_PetDetector_v2.15.1.dlc//vendor/etc/saiv/image_understanding/db/aic_pet_detector/01_5_Preview_PetDetector_v2.15.1.dlc AIDL Execute time taken : 9.278 ms
+2026-01-15 17:09:28.853 16690-16856 ImageSearchJNI          vizinsight.atl.videoautofocus        V  VZ Debug: SNAP execution successful !
+2026-01-15 17:09:28.853 16690-16856 ImageSearchJNI          vizinsight.atl.videoautofocus        V  VZ_Debug: DLInterfaceImplSNAP::execute 9.303000 ms for /vendor/etc/saiv/image_understanding/db/aic_pet_detector/01_5_Preview_PetDetector_v2.15.1.dlc
+2026-01-15 17:09:28.853 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: NNet forward pass execute_status=1
+2026-01-15 17:09:28.853 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  NNet.cpp: 447: VZ Debug: NNet forward pass completed
+2026-01-15 17:09:28.853 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: forward pass completed engine-compute: Execute time taken:10ms for aic_pet_detector-module
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  base_detector.cpp: 37: VZ Debug: detect In output
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  NNet.cpp: 535: VZ Debug: NNet get layer output shape called for Multi frame
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  NNet.cpp: 505: VZ Debug: NNet get layer multi output shape called for layerNames[5], layerNames[0]=output,layerNames[1]=out_feat_16,layerNames[2]=out_feat_32,layerNames[3]=out_feat_64,layerNames[4]=out_feat_128
+2026-01-15 17:09:28.854 32262-32384 WorkerUtils             com.samsung.faceservice              I  [ClusteringService: 1.0]  workInfoList  size :   2
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  NNet.cpp: 514: VZ Debug: NNet get layer multi output shape called for layerNames[5], layerNames[0]=output,layerNames[1]=out_feat_16,layerNames[2]=out_feat_32,layerNames[3]=out_feat_64,layerNames[4]=out_feat_128
+2026-01-15 17:09:28.854 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: NNet get layer output completed for output
+2026-01-15 17:09:28.854 32262-32384 WorkerUtils             com.samsung.faceservice              I  [ClusteringService: 1.0]  For : face_service_initialize_workern.k@4562705[status=SUCCESS, result=[[WorkInfo{id='92bf8478-92ff-4062-b58c-8065aa533939', state=SUCCEEDED, outputData=Data {}, tags=[com.samsung.faceservice.worker.FaceServiceInitializeWorker, face_service_initialize_worker], progress=Data {}, runAttemptCount=1, generation=0, constraints=Constraints{requiredNetworkType=NOT_REQUIRED, requiresCharging=true, requiresDeviceIdle=false, requiresBatteryNotLow=true, requiresStorageNotLow=false, contentTriggerUpdateDelayMillis=-1, contentTriggerMaxDelayMillis=-1, contentUriTriggers=[], }, initialDelayMillis=0, periodicityInfo=null, nextScheduleTimeMillis=9223372036854775807}, stopReason=-256, WorkInfo{id='f7c3e020-0594-4549-beec-4eed1d45e8d3', state=SUCCEEDED, outputData=Data {}, tags=[com.samsung.faceservice.worker.FaceServiceInitializeWorker, face_service_initialize_worker], progress=Data {}, runAttemptCount=1, generation=0, constraints=Constraints{requiredNetworkType=NOT_REQUIRED, requiresCharging=false, requiresDeviceIdle=false, requiresBatteryNotLow=false, requiresStorageNotLow=false, contentTriggerUpdateDelayMillis=-1, contentTriggerMaxDelayMillis=-1, contentUriTriggers=[], }, initialDelayMillis=0, periodicityInfo=null, nextScheduleTimeMillis=9223372036854775807}, stopReason=-256]]] : X 
+2026-01-15 17:09:28.854 32262-32384 FileSyncManager         com.samsung.faceservice              E  * Sync - File Table Default
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  detector_net.cpp: 169: VZ Debug: get_output_customlayer V31 layer_name=[output] c=[1] h=[21824] w=[39]
+2026-01-15 17:09:28.854 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  detector_dump_outputlayer b:1c:1h:21824w:39
+2026-01-15 17:09:28.854 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  Dump path:: /sdcard/pet_detector_raws/32.raw
+2026-01-15 17:09:28.854 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  detector_dump_outputlayer Cannot open file./sdcard/pet_detector_raws/32.raw
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  detector_net.cpp: 181: VZ Debug: get_output_customlayer : dump failed
+2026-01-15 17:09:28.854 16761-16778 vendor.sam...ap-service ven...samsung.hardware.snap-service  I  vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:2816: fastrpc_trace_invoke_end: sc 0x4040300
+2026-01-15 17:09:28.854 16761-16778 SNPE-DebugLog           ven...samsung.hardware.snap-service  V  [USER_VERBOSE:DNN_RUNTIME] QnnDsp <V> Set perf settings success
+2026-01-15 17:09:28.854 16761-16778 SNPE-DebugLog           ven...samsung.hardware.snap-service  I  [USER_INFO:DNN_RUNTIME] QnnDsp <I> htpPerfInfrastructureSetPowerConfig done. status 0x0
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 46: VZ Debug: BoundingBox created with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 46: VZ Debug: BoundingBox created with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 46: VZ Debug: BoundingBox created with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 46: VZ Debug: BoundingBox created with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 46: VZ Debug: BoundingBox created with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 46: VZ Debug: BoundingBox created with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 23: VZ Debug: Pre filter  No. of boxes detected: [6]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 26: VZ Debug: before Filter No. of boxes : [6]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 29: VZ Debug: before Filter tag id : [1], tag class : [Object] confidence: [0.397207]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 29: VZ Debug: before Filter tag id : [1], tag class : [Object] confidence: [0.397207]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 29: VZ Debug: before Filter tag id : [1], tag class : [Object] confidence: [0.312452]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 29: VZ Debug: before Filter tag id : [2], tag class : [person] confidence: [0.480637]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 29: VZ Debug: before Filter tag id : [2], tag class : [person] confidence: [0.312452]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 29: VZ Debug: before Filter tag id : [4], tag class : [human_head] confidence: [0.338458]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 34: VZ Debug: remove_invalid_boxes No. of boxes : [3]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 36: VZ Debug: remove_invalid_boxes No. of boxes : [3]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 46: VZ Debug: remove_smaller_boxes No. of boxes : [3]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 50: VZ Debug: remove_bigger_boxes No. of boxes : [3]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 55: VZ Debug: remove_smaller_boxes_for_Specific_categories No. of boxes : [3]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 71: VZ Debug: ensure_petface_over_pet_boxes No. of boxes : [3]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.854 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.855 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  petface_over_person_roi_filterer_v2.cpp: 75: VZ Debug: remove_pet_within_pet_boxes after No. of boxes : [3]
+2026-01-15 17:09:28.855 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  dump detector
+2026-01-15 17:09:28.855 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  no chmod
+2026-01-15 17:09:28.855 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  no chmod
+2026-01-15 17:09:28.855 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  no chmod
+2026-01-15 17:09:28.856 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  dump detector boxes
+2026-01-15 17:09:28.856 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  no chmod
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.856 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  pdt_impl.cpp: 554: VZ Debug: # of boxes detected from detector execute_with_tracking: [3]
+2026-01-15 17:09:28.856 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  dump detector_tracker boxes
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  no chmod
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 63: VZ Debug: BoundingBox set with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  bounding_box.hpp: 52: VZ Debug: BoundingBox copied with trackid = [-1]
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: pdt Total execute_with_tracking: time taken: 14 ms
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: executeWithTrackJNI Time taken for execution: 14 ms
+2026-01-15 17:09:28.857 16690-16856 ImageSearc...PET_MULTIF vizinsight.atl.videoautofocus        V  pdt_impl.cpp: 632: VZ Debug: get_box_info num boxes: [3]
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: pdt get_box_info detected trackid : -1, class id : 2, score: 0.480637, left : 319, top : 175, right : 450, bottom : 310
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: pdt get_box_info detected trackid : -1, class id : 4, score: 0.338458, left : 408, top : 173, right : 448, bottom : 210
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: pdt get_box_info detected trackid : -1, class id : 2, score: 0.312452, left : 486, top : 200, right : 565, bottom : 279
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: Time taken for result-extraction1: 0 ms
+2026-01-15 17:09:28.857 16690-16856 VIZ_PET_DETECTOR_MULTIF vizinsight.atl.videoautofocus        I  VZ Debug: BoxInfo :[{"bottom":310,"image_height":512,"image_width":512,"left":319,"right":450,"score":0.4806365966796875,"tag":"person","tag_id":2,"top":175,"track_id":-1},{"bottom":210,"image_height":512,"image_width":512,"left":408,"right":448,"score":0.3384578227996826,"tag":"human_head","tag_id":4,"top":173,"track_id":-1},{"bottom":279,"image_height":512,"image_width":512,"left":486,"right":565,"score":0.3124520778656006,"tag":"person","tag_id":2,"top":200,"track_id":-1}]
+2026-01-15 17:09:28.857 16690-16856 UTils:                  vizinsight.atl.videoautofocus        D  convert_result_info_to_box_entities
+2026-01-15 17:09:28.857 16690-16856 AJ Debug                vizinsight.atl.videoautofocus        E  person w,h512,512 - 319,175,450,310,-1
+2026-01-15 17:09:28.857 16690-16856 AJ Debug                vizinsight.atl.videoautofocus        E  human_head w,h512,512 - 408,173,448,210,-1
+2026-01-15 17:09:28.857 16690-16856 AJ Debug                vizinsight.atl.videoautofocus        E  person w,h512,512 - 486,200,565,279,-1
+2026-01-15 17:09:28.857 16690-16856 UTils:                  vizinsight.atl.videoautofocus        D  exit convert_result_info_to_box_entities
+2026-01-15 17:09:28.857 16690-16856 BitmapFactory           vizinsight.atl.videoautofocus        W  Null Options, creating a new one.
+2026-01-15 17:09:28.857 16690-16856 Kumiho-Kumiho           vizinsight.atl.videoautofocus        I  getPackageName: vizinsight.atl.videoautofocus
+2026-01-15 17:09:28.859 16690-16856 Kumiho-Kumiho           vizinsight.atl.videoautofocus        I  getPackageName: vizinsight.atl.videoautofocus
+2026-01-15 17:09:28.860 16690-16856 UOD_BatchTestActivity   vizinsight.atl.videoautofocus        D  Drawing the box for Images.
+2026-01-15 17:09:28.860 16690-16856 UOD_BatchTestActivity   vizinsight.atl.videoautofocus        D  Drawing the box for Images.
+2026-01-15 17:09:28.860 16690-16856 UOD_BatchTestActivity   vizinsight.atl.videoautofocus        D  Drawing the box for Images.
+2026-01-15 17:09:28.862  2090-2138  HeatmapThread           heatmap                              D  Heatmap batteryplugType : 2, batteryLevel : 100, batteryTemperature : 288
+2026-01-15 17:09:28.862  2090-2138  HeatmapThread           heatmap                              D  Heatmap currtime: 29474619 , prevtime: 29474609 , plugstarttime: 29474586 , prevv_dsoh_update_time: 29474590
+2026-01-15 17:09:28.862  2090-2138  HeatmapThread           heatmap                              E  Could not open '/efs/FactoryApp/bsoh', errno = 2
