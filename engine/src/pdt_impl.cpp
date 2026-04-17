@@ -13,6 +13,9 @@ constexpr float kExecuteTrackingInertia = 0.2f;
 
 long long g_exec_with_tracking_total_ms = 0;
 long long g_start_keep_tracking_total_ms = 0;
+
+long long g_detector_ewt_total_ms = 0;
+long long g_detector_execute_total_ms = 0;
 }
 
 
@@ -54,6 +57,8 @@ void PDTImpl::reset_execute_ocsort_tracker(){
     m_frame_number = 0;
     LG<<"VZ Debug: OCSORT_TRACKER_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_exec_with_tracking_total_ms;
     g_exec_with_tracking_total_ms = 0;
+    LG<<"VZ Debug: DETECTOR_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_detector_ewt_total_ms;
+    g_detector_ewt_total_ms = 0;
 }
 #endif
 
@@ -205,7 +210,15 @@ float PDTImpl::get_overlap_between_boxes(vizpet::Rectangle box1, vizpet::Rectang
                     
             }
             #endif //DUMPBOX
+    auto detector_start_time = CURRENT_TIME;
     boxes = tagger->get_boxes(image);
+    auto detector_end_time = CURRENT_TIME;
+    long long frame_detector_time_ms = detector_end_time - detector_start_time;
+    g_detector_execute_total_ms += frame_detector_time_ms;
+    g_detector_execute_frame++;
+    LG<<"VZ Debug: DETECTOR_TIME execute frame="<<g_detector_execute_frame
+      <<" frame_time_ms="<<frame_detector_time_ms
+      <<" cumulative_total_ms="<<g_detector_execute_total_ms;
     for(auto &hooks : tagger->bounding_box_hooks){
         boxes=hooks(boxes,{});
     }
@@ -455,6 +468,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
     if(!execute_ocsort_tracker){
       detect_org_img_cnt = 0;
       final_result_cnt = 0;
+      g_detector_ewt_total_ms = 0;
     #ifdef TEMPAVG
       movingAvgVec.clear();
     #endif
@@ -510,8 +524,15 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
             }
             #endif
     std::vector<vizpet::BoundingBox> boxes;
-     
+
+      auto detector_start_time = CURRENT_TIME;
       boxes = tagger->get_boxes(image);
+      auto detector_end_time = CURRENT_TIME;
+      long long frame_detector_time_ms = detector_end_time - detector_start_time;
+      g_detector_ewt_total_ms += frame_detector_time_ms;
+      LG<<"VZ Debug: DETECTOR_TIME execute_with_tracking frame="<<m_frame_number
+        <<" frame_time_ms="<<frame_detector_time_ms
+        <<" cumulative_total_ms="<<g_detector_ewt_total_ms;
       for(auto &hooks : tagger->bounding_box_hooks){
         boxes=hooks(boxes,{});
       }
@@ -827,6 +848,8 @@ bool PDTImpl::inittracking(){
       false);
     m_frame_number = 0;
     g_start_keep_tracking_total_ms = 0;
+    g_detector_execute_total_ms = 0;
+    g_detector_execute_frame = 0;
     return true;
 }
 
@@ -838,6 +861,9 @@ void PDTImpl::deinittracking(){
     }
     LG<<"VZ Debug: OCSORT_TRACKER_TIME start_keep_tracking VIDEO_TOTAL_ms="<<g_start_keep_tracking_total_ms;
     g_start_keep_tracking_total_ms = 0;
+    LG<<"VZ Debug: DETECTOR_TIME execute VIDEO_TOTAL_ms="<<g_detector_execute_total_ms;
+    g_detector_execute_total_ms = 0;
+    g_detector_execute_frame = 0;
 }
 
 bool PDTImpl::execute_starttracking(char* image_buffer, 
@@ -1181,6 +1207,9 @@ void PDTImpl::resettracking(){
     }
     LG<<"VZ Debug: OCSORT_TRACKER_TIME start_keep_tracking VIDEO_TOTAL_ms="<<g_start_keep_tracking_total_ms;
     g_start_keep_tracking_total_ms = 0;
+    LG<<"VZ Debug: DETECTOR_TIME execute VIDEO_TOTAL_ms="<<g_detector_execute_total_ms;
+    g_detector_execute_total_ms = 0;
+    g_detector_execute_frame = 0;
     return;
 }
 
@@ -1197,6 +1226,8 @@ void PDTImpl::reset_with_tracking(){
     m_frame_number = 0;
     LG<<"VZ Debug: OCSORT_TRACKER_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_exec_with_tracking_total_ms;
     g_exec_with_tracking_total_ms = 0;
+    LG<<"VZ Debug: DETECTOR_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_detector_ewt_total_ms;
+    g_detector_ewt_total_ms = 0;
     return;
 }
 
