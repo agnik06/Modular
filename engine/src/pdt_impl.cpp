@@ -1,3 +1,5 @@
+
+
 #include "pdt_impl.hpp"
 #include "sys/stat.h"
 #include <limits>
@@ -16,6 +18,7 @@ long long g_start_keep_tracking_total_ms = 0;
 
 long long g_detector_ewt_total_ms = 0;
 long long g_detector_execute_total_ms = 0;
+long long g_detector_execute_frame = 0;
 }
 
 
@@ -55,10 +58,39 @@ void PDTImpl::reset_execute_ocsort_tracker(){
     }
     ocsort::KalmanBoxTracker::count = 0;
     m_frame_number = 0;
+    movingAvgVec.clear();
+    // Optional: Also shrink to fit if you want to release memory immediately
+    movingAvgVec.shrink_to_fit();
     LG<<"VZ Debug: OCSORT_TRACKER_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_exec_with_tracking_total_ms;
     g_exec_with_tracking_total_ms = 0;
     LG<<"VZ Debug: DETECTOR_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_detector_ewt_total_ms;
     g_detector_ewt_total_ms = 0;
+}
+#endif
+
+
+#ifdef TEMPAVG  //added by me to reduce the unneesary cluttering of MovingAverages when the frames in the video are lot 
+void PDTImpl::cleanup_moving_averages() {
+    // Remove stale entries (not updated for 50+ frames)
+    int current_frame = m_frame_number;
+    movingAvgVec.erase(
+        std::remove_if(movingAvgVec.begin(), movingAvgVec.end(),
+            [current_frame](const movingAvg& avg) {
+                return (current_frame - avg.last_updated_frame) > 50;
+            }),
+        movingAvgVec.end()
+    );
+    
+    // Limit vector size to prevent unbounded growth
+    if (movingAvgVec.size() > MAX_MOVING_AVG_SIZE) {
+        // Sort by last_updated_frame (newest first)
+        std::sort(movingAvgVec.begin(), movingAvgVec.end(),
+            [](const movingAvg& a, const movingAvg& b) {
+                return a.last_updated_frame > b.last_updated_frame;
+            });
+        // Keep only the newest entries
+        movingAvgVec.resize(MAX_MOVING_AVG_SIZE);
+    }
 }
 #endif
 
@@ -454,7 +486,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
     }
     if(tagger == nullptr) return false;
 
-    // auto start_time = CURRENT_TIME;
+    auto start_time = CURRENT_TIME;
     execute_with_track = true;
     
     
@@ -471,6 +503,8 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
       g_detector_ewt_total_ms = 0;
     #ifdef TEMPAVG
       movingAvgVec.clear();
+      // Optional: Also shrink to fit if you want to release memory immediately
+      movingAvgVec.shrink_to_fit();
     #endif
     }
 
@@ -589,7 +623,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
       std::vector<vizpet::BoundingBox> box_info = getresultboxes();
       Eigen::Vector2f img_info(width, height);
       Eigen::Vector2f img_size(width, height);
-      auto start_time = CURRENT_TIME;
+      
 
       if(!execute_ocsort_tracker){
         execute_ocsort_tracker = new ocsort::OCSort(
@@ -644,7 +678,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
         float best_dist = std::numeric_limits<float>::max();
         int best_idx = -1;
 
-        for (int j = 0; j < track_indices.size(); j++) {
+        for (int j = 0; j < track_indices.size(); j++) {    // associating unmatched detections with the tracking ids 
           if (matched_boxes[j]) {
             continue;
           }
@@ -677,14 +711,30 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
       }
 
       generate_association_ids(image_buffer, result_boxes, width, height);
-      #ifdef TEMPAVG
-        #ifdef DUMPBOX
-          LOGV("VZ Debug: # of boxes detected from detector execute_with_tracking: [%d]", box_info.size());
-        #endif
-        std::vector<vizpet::BoundingBox> temp_result_box_info ;
-        if(movingAvgVec.size()){
-        movingAvgVec.clear();
-        }
+      // #ifdef TEMPAVG
+      //   #ifdef DUMPBOX
+      //     LOGV("VZ Debug: # of boxes detected from detector execute_with_tracking: [%d]", box_info.size());
+      //   #endif
+      //   std::vector<vizpet::BoundingBox> temp_result_box_info ;
+      //   if(movingAvgVec.size()){
+      //   movingAvgVec.clear();
+      //   }
+      // #endif
+
+
+      #ifdef TEMPAVG 
+      #ifdef DUMPBOX
+      LOGV("VZ Debug: # of boxes detected from detector execute_with_tracking:[%d]", box_info.size());
+      #endif
+      std::vector<vizpet::BoundingBox> temp_result_box_info;
+
+      // Update last_updated_frame for existing entries before processing
+    for (auto& avg : movingAvgVec) {
+        avg.last_updated_frame = m_frame_number;
+    }
+       if (m_frame_number % 10 == 0) {
+        cleanup_moving_averages();
+    }
       #endif
       
       #ifdef DUMPBOX1
@@ -741,7 +791,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
         result_boxes.end());
 
     auto execute_finish = CURRENT_TIME;
-    LG<<"VZ Debug: pdt Total execute_with_tracking: time taken: "<<execute_finish - start_time <<" ms";
+    LG<<"VZ Debug: pdt Total execute_with_tracking frame="<<m_frame_number<<": time taken: "<<execute_finish - start_time <<" ms";
     return true;
 }
 
@@ -1222,6 +1272,8 @@ void PDTImpl::reset_with_tracking(){
     ocsort::KalmanBoxTracker::count = 0;
     #ifdef TEMPAVG
       movingAvgVec.clear();
+      // Optional: Also shrink to fit if you want to release memory immediately
+      movingAvgVec.shrink_to_fit();
     #endif
     m_frame_number = 0;
     LG<<"VZ Debug: OCSORT_TRACKER_TIME execute_with_tracking VIDEO_TOTAL_ms="<<g_exec_with_tracking_total_ms;

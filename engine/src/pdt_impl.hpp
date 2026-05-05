@@ -145,17 +145,21 @@ private:
     //for moving average
     #ifdef TEMPAVG
         struct movingAvg{
-            int counter;
-            int trackid;
+            int counter=0;
+            int trackid = -1;
             vizpet::Rectangle smoothed_box;
+            int last_updated_frame=0;
             struct less_than{
                 bool operator()(const movingAvg &a, int id){
                    return a.trackid < id;
             }
         };
     };
+    static constexpr size_t MAX_MOVING_SVG_SIZE=50;
     int uodMovingAverageInterval = 4;
     std::vector<movingAvg> movingAvgVec;
+
+    void cleanup_moving_average();
     
     #endif
     ocsort::OCSort* execute_ocsort_tracker;
