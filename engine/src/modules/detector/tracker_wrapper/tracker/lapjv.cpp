@@ -398,16 +398,16 @@ float execLapjv(const std::vector<std::vector<float>>& cost, std::vector<int>& r
         cost_c.assign(cost_c_extended.begin(), cost_c_extended.end());
     }
     float** cost_ptr;
-    cost_ptr = new float* [sizeof(float*) * n];
+    cost_ptr = new float* [n];
     for (int i = 0; i < n; i++)
-        cost_ptr[i] = new float[sizeof(float) * n];
+        cost_ptr[i] = new float[n];
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
             cost_ptr[i][j] = cost_c[i][j];
         }
     }
-    int* x_c = new int[sizeof(int) * n];
-    int* y_c = new int[sizeof(int) * n];
+    int* x_c = new int[n];
+    int* y_c = new int[n];
     int ret = lapjv_internal(n, cost_ptr, x_c, y_c);
     if (ret != 0) {
         throw std::runtime_error("The result of lapjv_internal() is invalid.");

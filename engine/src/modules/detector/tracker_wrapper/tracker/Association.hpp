@@ -4,12 +4,11 @@
 #include <Eigen/Dense>
 #include <vector>
 #include <string>
-#include <functional>
 
 namespace ocsort {
 
 // Association functions
-using AssociationFunc = std::function<Eigen::MatrixXf(const Eigen::MatrixXf&, const Eigen::MatrixXf&)>;
+using AssociationFunc = Eigen::MatrixXf (*)(const Eigen::MatrixXf&, const Eigen::MatrixXf&);
 
 // Compute IoU between two sets of bounding boxes
 Eigen::MatrixXf iou_batch(const Eigen::MatrixXf& bboxes1, const Eigen::MatrixXf& bboxes2);

@@ -32,8 +32,10 @@ Eigen::Vector2f speed_direction(const Eigen::RowVectorXf& bbox1, const Eigen::Ve
     float cx2 = (bbox2(0) + bbox2(2)) / 2.0f;
     float cy2 = (bbox2(1) + bbox2(3)) / 2.0f;
     
-    Eigen::Vector2f speed(cy2 - cy1, cx2 - cx1);
-    float norm = std::sqrt((cy2 - cy1) * (cy2 - cy1) + (cx2 - cx1) * (cx2 - cx1)) + 1e-6f;
+    const float dy = cy2 - cy1;
+    const float dx = cx2 - cx1;
+    Eigen::Vector2f speed(dy, dx);
+    float norm = std::sqrt(dy * dy + dx * dx) + 1e-6f;
     
     return speed / norm;
 }
@@ -52,16 +54,8 @@ Eigen::VectorXf k_previous_obs(const std::map<int, Eigen::RowVectorXf>& observat
         }
     }
     
-    // Return the observation with maximum age
-    auto it = std::max_element(observations.begin(), observations.end(),
-                               [](const auto& a, const auto& b) {
-                                   return a.first < b.first;
-                               });
-    if (it != observations.end()) {
-        return it->second.transpose();
-    }
-    
-    return Eigen::VectorXf::Zero(5);
+    // std::map is ordered by age, so the last entry is the maximum age.
+    return observations.rbegin()->second.transpose();
 }
 
 } // namespace ocsort

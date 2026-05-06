@@ -42,6 +42,11 @@ private:
     AssociationFunc asso_func;
     float inertia;
     bool use_byte;
+
+    Eigen::MatrixXf cached_trks_;
+    Eigen::MatrixXf cached_velocities_;
+    Eigen::MatrixXf cached_last_boxes_;
+    Eigen::MatrixXf cached_k_observations_;
 };
 
 } // namespace ocsort

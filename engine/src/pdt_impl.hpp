@@ -110,9 +110,9 @@ public:
      */
     void correct_roi_boxes(int target_width,int target_height,const int angular_rotation_clockwise,int width,int height);
     void (*init_cb)(bool);
-    std::vector<vizpet::BoundingBox> getresultboxes(){ return result_boxes;}
+    const std::vector<vizpet::BoundingBox>& getresultboxes() const { return result_boxes; }
 
-    void generate_association_ids(char* image_buffer,std::vector<vizpet::BoundingBox> boxes,int width, int height);
+    void generate_association_ids(char* image_buffer,const std::vector<vizpet::BoundingBox>& boxes,int width, int height);
 
     //Tracking interfaces
 
@@ -155,11 +155,11 @@ private:
             }
         };
     };
-    static constexpr size_t MAX_MOVING_SVG_SIZE=50;
+    static constexpr size_t MAX_MOVING_AVG_SIZE=50;
     int uodMovingAverageInterval = 4;
     std::vector<movingAvg> movingAvgVec;
 
-    void cleanup_moving_average();
+    void cleanup_moving_averages();
     
     #endif
     ocsort::OCSort* execute_ocsort_tracker;

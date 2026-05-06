@@ -5,16 +5,77 @@
 #include <algorithm>
 #include <limits>
 #include <iostream>
+#include <stdexcept>
 
 namespace ocsort {
+
+namespace {
+
+constexpr float kPi = 3.14159265358979323846f;
+
+std::vector<int> make_indices(int count) {
+    std::vector<int> indices(count);
+    for (int i = 0; i < count; ++i) {
+        indices[i] = i;
+    }
+    return indices;
+}
+
+bool collect_simple_matches(const Eigen::MatrixXf& iou_matrix,
+                            float iou_threshold,
+                            std::vector<std::vector<int>>& matched_indices) {
+    const int rows = iou_matrix.rows();
+    const int cols = iou_matrix.cols();
+    std::vector<int> row_counts(rows, 0);
+    std::vector<int> col_counts(cols, 0);
+
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            if (iou_matrix(i, j) > iou_threshold) {
+                ++row_counts[i];
+                ++col_counts[j];
+            }
+        }
+    }
+
+    for (int count : row_counts) {
+        if (count > 1) {
+            return false;
+        }
+    }
+    for (int count : col_counts) {
+        if (count > 1) {
+            return false;
+        }
+    }
+
+    matched_indices.clear();
+    matched_indices.reserve(static_cast<size_t>(std::min(rows, cols)));
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            if (iou_matrix(i, j) > iou_threshold) {
+                matched_indices.push_back({i, j});
+            }
+        }
+    }
+    return true;
+}
+
+} // namespace
 
 Eigen::MatrixXf iou_batch(const Eigen::MatrixXf& bboxes1, const Eigen::MatrixXf& bboxes2) {
     int n1 = bboxes1.rows();
     int n2 = bboxes2.rows();
     
     Eigen::MatrixXf iou_matrix(n1, n2);
+
+    std::vector<float> area2(n2);
+    for (int j = 0; j < n2; ++j) {
+        area2[j] = (bboxes2(j, 2) - bboxes2(j, 0)) * (bboxes2(j, 3) - bboxes2(j, 1));
+    }
     
     for (int i = 0; i < n1; ++i) {
+        const float area1 = (bboxes1(i, 2) - bboxes1(i, 0)) * (bboxes1(i, 3) - bboxes1(i, 1));
         for (int j = 0; j < n2; ++j) {
             // Intersection
             float xx1 = std::max(bboxes1(i, 0), bboxes2(j, 0));
@@ -27,9 +88,7 @@ Eigen::MatrixXf iou_batch(const Eigen::MatrixXf& bboxes1, const Eigen::MatrixXf&
             float wh = w * h;
             
             // Union
-            float area1 = (bboxes1(i, 2) - bboxes1(i, 0)) * (bboxes1(i, 3) - bboxes1(i, 1));
-            float area2 = (bboxes2(j, 2) - bboxes2(j, 0)) * (bboxes2(j, 3) - bboxes2(j, 1));
-            float union_area = area1 + area2 - wh;
+            float union_area = area1 + area2[j] - wh;
             
             iou_matrix(i, j) = wh / (union_area + 1e-6f);
         }
@@ -230,56 +289,68 @@ Eigen::MatrixXf speed_direction_batch(
     
     int n_dets = dets.rows();
     int n_tracks = tracks.rows();
-    
-    // Calculate center points for detections - shape (n_dets, 1)
-    Eigen::MatrixXf CX1(n_dets, 1);
-    Eigen::MatrixXf CY1(n_dets, 1);
+
+    Eigen::VectorXf CX1(n_dets);
+    Eigen::VectorXf CY1(n_dets);
     for (int i = 0; i < n_dets; ++i) {
-        CX1(i, 0) = (dets(i, 0) + dets(i, 2)) / 2.0f;
-        CY1(i, 0) = (dets(i, 1) + dets(i, 3)) / 2.0f;
+        CX1(i) = (dets(i, 0) + dets(i, 2)) / 2.0f;
+        CY1(i) = (dets(i, 1) + dets(i, 3)) / 2.0f;
     }
-    
-    // Calculate center points for tracks - shape (n_tracks, 1)
-    Eigen::MatrixXf CX2(n_tracks, 1);
-    Eigen::MatrixXf CY2(n_tracks, 1);
-    for (int i = 0; i < n_tracks; ++i) {
-        // Only use first 4 columns for bbox coordinates
-        CX2(i, 0) = (tracks(i, 0) + tracks(i, 2)) / 2.0f;
-        CY2(i, 0) = (tracks(i, 1) + tracks(i, 3)) / 2.0f;
-    }
-    
-    // Broadcast to create (n_tracks x n_dets) matrices - matching Python's output
-    // (n_tracks, 1) - (1, n_dets) after transpose
-    Eigen::MatrixXf result_Y = CY2 * Eigen::MatrixXf::Ones(1, n_dets) - 
-                               Eigen::MatrixXf::Ones(n_tracks, 1) * CY1.transpose();
-    Eigen::MatrixXf result_X = CX2 * Eigen::MatrixXf::Ones(1, n_dets) - 
-                               Eigen::MatrixXf::Ones(n_tracks, 1) * CX1.transpose();
-    
-    // Stack vertically to return a single matrix
+
     Eigen::MatrixXf result(2 * n_tracks, n_dets);
-    result.topRows(n_tracks) = result_Y;
-    result.bottomRows(n_tracks) = result_X;
+    for (int i = 0; i < n_tracks; ++i) {
+        const float cx2 = (tracks(i, 0) + tracks(i, 2)) / 2.0f;
+        const float cy2 = (tracks(i, 1) + tracks(i, 3)) / 2.0f;
+        for (int j = 0; j < n_dets; ++j) {
+            const float result_y = cy2 - CY1(j);
+            const float result_x = cx2 - CX1(j);
+            const float norm = std::sqrt(result_y * result_y + result_x * result_x) + 1e-6f;
+            result(i, j) = result_y / norm;
+            result(i + n_tracks, j) = result_x / norm;
+        }
+    }
     
     return result;
 }
 
 std::vector<std::vector<int>> linear_assignment(const Eigen::MatrixXf& cost_matrix) {
-    int n = cost_matrix.rows();
-    int m = cost_matrix.cols();
-    
-    std::vector<std::vector<float>> cost_vec(n, std::vector<float>(m));
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < m; ++j) {
-            cost_vec[i][j] = cost_matrix(i, j);
+    const int n_rows = cost_matrix.rows();
+    const int n_cols = cost_matrix.cols();
+    std::vector<std::vector<int>> matched_indices;
+    if (n_rows == 0 || n_cols == 0) {
+        return matched_indices;
+    }
+
+    constexpr float cost_limit = 0.01f;
+    const int n = n_rows + n_cols;
+    std::vector<cost_t> cost_data(static_cast<size_t>(n) * n, cost_limit / 2.0f);
+
+    for (int i = n_rows; i < n; ++i) {
+        for (int j = n_cols; j < n; ++j) {
+            cost_data[static_cast<size_t>(i) * n + j] = 0.0f;
         }
     }
-    
-    std::vector<int> rowsol, colsol;
-    execLapjv(cost_vec, rowsol, colsol, true, 0.01f, true);
-    
-    std::vector<std::vector<int>> matched_indices;
-    for (int i = 0; i < rowsol.size(); ++i) {
-        if (rowsol[i] >= 0) {
+    for (int i = 0; i < n_rows; ++i) {
+        for (int j = 0; j < n_cols; ++j) {
+            cost_data[static_cast<size_t>(i) * n + j] = cost_matrix(i, j);
+        }
+    }
+
+    std::vector<cost_t*> cost_ptrs(n);
+    for (int i = 0; i < n; ++i) {
+        cost_ptrs[i] = cost_data.data() + static_cast<size_t>(i) * n;
+    }
+
+    std::vector<int_t> rowsol(n, -1);
+    std::vector<int_t> colsol(n, -1);
+    int ret = lapjv_internal(static_cast<uint_t>(n), cost_ptrs.data(), rowsol.data(), colsol.data());
+    if (ret != 0) {
+        throw std::runtime_error("The result of lapjv_internal() is invalid.");
+    }
+
+    matched_indices.reserve(static_cast<size_t>(std::min(n_rows, n_cols)));
+    for (int i = 0; i < n_rows; ++i) {
+        if (rowsol[i] >= 0 && rowsol[i] < n_cols) {
             matched_indices.push_back({i, rowsol[i]});
         }
     }
@@ -302,44 +373,31 @@ associate_detections_to_trackers(
         }
         return std::make_tuple(matched_indices, unmatched_detections, unmatched_trackers);
     }
+    if (detections.rows() == 0) {
+        std::vector<std::vector<int>> matched_indices;
+        std::vector<int> unmatched_detections;
+        std::vector<int> unmatched_trackers = make_indices(trackers.rows());
+        return std::make_tuple(matched_indices, unmatched_detections, unmatched_trackers);
+    }
     
     Eigen::MatrixXf iou_matrix = iou_batch(detections, trackers);
     
     std::vector<std::vector<int>> matched_indices;
     // Check if matrix is not empty before calling minCoeff()
     if (iou_matrix.rows() > 0 && iou_matrix.cols() > 0) {
-        Eigen::MatrixXi a = (iou_matrix.array() > iou_threshold).cast<int>();
-        
-        // Check if simple assignment is possible
-        bool simple_assignment = true;
-        for (int i = 0; i < a.rows() && simple_assignment; ++i) {
-            if (a.row(i).sum() > 1) simple_assignment = false;
-        }
-        for (int j = 0; j < a.cols() && simple_assignment; ++j) {
-            if (a.col(j).sum() > 1) simple_assignment = false;
-        }
-        
-        if (simple_assignment) {
-            for (int i = 0; i < a.rows(); ++i) {
-                for (int j = 0; j < a.cols(); ++j) {
-                    if (a(i, j)) {
-                        matched_indices.push_back({i, j});
-                    }
-                }
-            }
-        } else {
+        if (!collect_simple_matches(iou_matrix, iou_threshold, matched_indices)) {
             matched_indices = linear_assignment(-iou_matrix);
         }
     }
     
     std::vector<int> unmatched_detections;
     std::vector<int> unmatched_trackers;
-    std::vector<bool> det_matched(detections.rows(), false);
-    std::vector<bool> trk_matched(trackers.rows(), false);
+    std::vector<char> det_matched(detections.rows(), 0);
+    std::vector<char> trk_matched(trackers.rows(), 0);
     
     for (const auto& m : matched_indices) {
-        det_matched[m[0]] = true;
-        trk_matched[m[1]] = true;
+        det_matched[m[0]] = 1;
+        trk_matched[m[1]] = 1;
     }
     
     for (int i = 0; i < detections.rows(); ++i) {
@@ -389,6 +447,12 @@ associate(
         }
         return std::make_tuple(matched_indices, unmatched_detections, unmatched_trackers);
     }
+    if (n_dets == 0) {
+        std::vector<std::vector<int>> matched_indices;
+        std::vector<int> unmatched_detections;
+        std::vector<int> unmatched_trackers = make_indices(n_tracks);
+        return std::make_tuple(matched_indices, unmatched_detections, unmatched_trackers);
+    }
     
     // Handle edge cases early
     if (previous_obs.rows() == 0 || n_tracks == 0) {
@@ -430,7 +494,7 @@ associate(
     Eigen::MatrixXf diff_angle_cos = inertia_X.array() * X.array() + inertia_Y.array() * Y.array();
     diff_angle_cos = diff_angle_cos.array().max(-1.0f).min(1.0f);
     Eigen::MatrixXf diff_angle = diff_angle_cos.array().acos();
-    diff_angle = (M_PI / 2.0f - diff_angle.array().abs()) / M_PI;
+    diff_angle = (kPi / 2.0f - diff_angle.array().abs()) / kPi;
     
     Eigen::VectorXf valid_mask = Eigen::VectorXf::Ones(previous_obs.rows());
     for (int i = 0; i < previous_obs.rows(); ++i) {
@@ -461,25 +525,7 @@ associate(
     std::vector<std::vector<int>> matched_indices;
     // Check if matrix is not empty before calling minCoeff()
     if (iou_matrix.rows() > 0 && iou_matrix.cols() > 0) {
-        Eigen::MatrixXi a = (iou_matrix.array() > iou_threshold).cast<int>();
-        
-        bool simple_assignment = true;
-        for (int i = 0; i < a.rows() && simple_assignment; ++i) {
-            if (a.row(i).sum() > 1) simple_assignment = false;
-        }
-        for (int j = 0; j < a.cols() && simple_assignment; ++j) {
-            if (a.col(j).sum() > 1) simple_assignment = false;
-        }
-        
-        if (simple_assignment) {
-            for (int i = 0; i < a.rows(); ++i) {
-                for (int j = 0; j < a.cols(); ++j) {
-                    if (a(i, j)) {
-                        matched_indices.push_back({i, j});
-                    }
-                }
-            }
-        } else {
+        if (!collect_simple_matches(iou_matrix, iou_threshold, matched_indices)) {
             Eigen::MatrixXf cost_matrix = -(iou_matrix + angle_diff_cost);
             matched_indices = linear_assignment(cost_matrix);
         }
@@ -487,12 +533,12 @@ associate(
     
     std::vector<int> unmatched_detections;
     std::vector<int> unmatched_trackers;
-    std::vector<bool> det_matched(detections.rows(), false);
-    std::vector<bool> trk_matched(trackers.rows(), false);
+    std::vector<char> det_matched(detections.rows(), 0);
+    std::vector<char> trk_matched(trackers.rows(), 0);
     
     for (const auto& m : matched_indices) {
-        det_matched[m[0]] = true;
-        trk_matched[m[1]] = true;
+        det_matched[m[0]] = 1;
+        trk_matched[m[1]] = 1;
     }
     
     for (int i = 0; i < detections.rows(); ++i) {
@@ -541,9 +587,15 @@ associate_kitti(
         return std::make_tuple(matched_indices, unmatched_detections, unmatched_trackers);
     }
     
-    Eigen::MatrixXf kitti_speed_result = speed_direction_batch(detections, previous_obs);
     int n_dets = detections.rows();
     int n_tracks = trackers.rows();
+    if (n_dets == 0) {
+        std::vector<std::vector<int>> matched_indices;
+        std::vector<int> unmatched_detections;
+        std::vector<int> unmatched_trackers = make_indices(n_tracks);
+        return std::make_tuple(matched_indices, unmatched_detections, unmatched_trackers);
+    }
+    Eigen::MatrixXf kitti_speed_result = speed_direction_batch(detections, previous_obs);
     
     // speed_result is (2*n_tracks x n_dets) - first n_tracks rows are Y, next n_tracks are X
     if (kitti_speed_result.rows() != 2 * n_tracks || kitti_speed_result.cols() != n_dets) {
@@ -586,7 +638,7 @@ associate_kitti(
     Eigen::MatrixXf diff_angle_cos = inertia_X.array() * X.array() + inertia_Y.array() * Y.array();
     diff_angle_cos = diff_angle_cos.array().max(-1.0f).min(1.0f);
     Eigen::MatrixXf diff_angle = diff_angle_cos.array().acos();
-    diff_angle = (M_PI / 2.0f - diff_angle.array().abs()) / M_PI;
+    diff_angle = (kPi / 2.0f - diff_angle.array().abs()) / kPi;
     
     Eigen::VectorXf valid_mask = Eigen::VectorXf::Ones(previous_obs.rows());
     for (int i = 0; i < previous_obs.rows(); ++i) {
@@ -631,37 +683,19 @@ associate_kitti(
     std::vector<std::vector<int>> matched_indices;
     // Check if matrix is not empty before calling minCoeff()
     if (iou_matrix.rows() > 0 && iou_matrix.cols() > 0) {
-        Eigen::MatrixXi a = (iou_matrix.array() > iou_threshold).cast<int>();
-        
-        bool simple_assignment = true;
-        for (int i = 0; i < a.rows() && simple_assignment; ++i) {
-            if (a.row(i).sum() > 1) simple_assignment = false;
-        }
-        for (int j = 0; j < a.cols() && simple_assignment; ++j) {
-            if (a.col(j).sum() > 1) simple_assignment = false;
-        }
-        
-        if (simple_assignment) {
-            for (int i = 0; i < a.rows(); ++i) {
-                for (int j = 0; j < a.cols(); ++j) {
-                    if (a(i, j)) {
-                        matched_indices.push_back({i, j});
-                    }
-                }
-            }
-        } else {
+        if (!collect_simple_matches(iou_matrix, iou_threshold, matched_indices)) {
             matched_indices = linear_assignment(cost_matrix);
         }
     }
     
     std::vector<int> unmatched_detections;
     std::vector<int> unmatched_trackers;
-    std::vector<bool> det_matched(detections.rows(), false);
-    std::vector<bool> trk_matched(trackers.rows(), false);
+    std::vector<char> det_matched(detections.rows(), 0);
+    std::vector<char> trk_matched(trackers.rows(), 0);
     
     for (const auto& m : matched_indices) {
-        det_matched[m[0]] = true;
-        trk_matched[m[1]] = true;
+        det_matched[m[0]] = 1;
+        trk_matched[m[1]] = 1;
     }
     
     for (int i = 0; i < detections.rows(); ++i) {

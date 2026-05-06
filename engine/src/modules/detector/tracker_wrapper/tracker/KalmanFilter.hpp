@@ -19,8 +19,8 @@ public:
                 const Eigen::MatrixXf* H = nullptr);
     
     // Getters
-    inline Eigen::VectorXf get_state() const { return x; }
-    inline Eigen::MatrixXf get_covariance() const { return P; }
+    inline const Eigen::VectorXf& get_state() const { return x; }
+    inline const Eigen::MatrixXf& get_covariance() const { return P; }
     inline int get_dim_x() const { return dim_x; }
     inline int get_dim_z() const { return dim_z; }
     
@@ -30,6 +30,7 @@ public:
     inline void set_R(const Eigen::MatrixXf& R_) { R = R_; }
     inline void set_Q(const Eigen::MatrixXf& Q_) { Q = Q_; }
     inline void set_state(const Eigen::VectorXf& x_) { x = x_; }
+    inline void set_covariance(const Eigen::MatrixXf& P_) { P = P_; }
     
 private:
     int dim_x;

@@ -317,7 +317,7 @@ bool check_bounding_box_contains(vizpet::BoundingBox& box1, std::vector<vizpet::
     return false;
 }
 
-void PDTImpl::generate_association_ids(char* image_buffer,std::vector<vizpet::BoundingBox> boxes, int width, int height){
+void PDTImpl::generate_association_ids(char* image_buffer,const std::vector<vizpet::BoundingBox>& boxes, int width, int height){
      std::vector<vizpet::BoundingBox> pet_boxes;
     std::vector<vizpet::BoundingBox> pet_face_boxes;
     std::vector<vizpet::BoundingBox> pet_eyes_boxes;
@@ -614,16 +614,46 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
             }
             #endif
       }
-      
+      Eigen::Vector2f img_info(width, height);
+      Eigen::Vector2f img_size(width, height);
+      auto update_empty_execute_tracker = [&](){
+        if(!execute_ocsort_tracker){
+          return;
+        }
+        Eigen::MatrixXf empty_dets(0, 5);
+        auto tracker_start_time = CURRENT_TIME;
+        execute_ocsort_tracker->update(empty_dets, img_info, img_size);
+        auto tracker_end_time = CURRENT_TIME;
+        long long frame_tracker_time_ms = tracker_end_time - tracker_start_time;
+        g_exec_with_tracking_total_ms += frame_tracker_time_ms;
+        LG<<"VZ Debug: OCSORT_TRACKER_TIME execute_with_tracking frame="<<m_frame_number
+          <<" frame_time_ms="<<frame_tracker_time_ms
+          <<" cumulative_total_ms="<<g_exec_with_tracking_total_ms;
+      };
+
       if(!boxes.size()){
         LG<<"No boxes are detected for tracking";
         result_boxes.clear();
+        update_empty_execute_tracker();
         return false;
       }
-      std::vector<vizpet::BoundingBox> box_info = getresultboxes();
-      Eigen::Vector2f img_info(width, height);
-      Eigen::Vector2f img_size(width, height);
-      
+      const std::vector<vizpet::BoundingBox>& box_info = result_boxes;
+
+      std::vector<int> track_indices;
+      track_indices.reserve(box_info.size());
+      for(int i = 0; i < box_info.size(); i++){
+        if(box_info[i].tag_id == PET_ID || box_info[i].tag_id == PERSON_ID){
+          track_indices.push_back(i);
+        }
+      }
+
+      if(track_indices.empty()){
+        update_empty_execute_tracker();
+        result_boxes.clear();
+        auto execute_finish = CURRENT_TIME;
+        LG<<"VZ Debug: pdt Total execute_with_tracking frame="<<m_frame_number<<": time taken: "<<execute_finish - start_time <<" ms";
+        return true;
+      }
 
       if(!execute_ocsort_tracker){
         execute_ocsort_tracker = new ocsort::OCSort(
@@ -636,13 +666,6 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
           kExecuteTrackingInertia,
           false);
         g_exec_with_tracking_total_ms = 0;
-      }
-
-      std::vector<int> track_indices;
-      for(int i = 0; i < box_info.size(); i++){
-        if(box_info[i].tag_id == PET_ID || box_info[i].tag_id == PERSON_ID){
-          track_indices.push_back(i);
-        }
       }
 
       Eigen::MatrixXf dets(track_indices.size(), 5);
@@ -664,11 +687,14 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
         <<" frame_time_ms="<<frame_tracker_time_ms
         <<" cumulative_total_ms="<<g_exec_with_tracking_total_ms;
       std::vector<bool> matched_boxes(track_indices.size(), false);
+      const size_t total_dets = track_indices.size();
+      size_t matched_count = 0;
       #ifdef DUMPBOX
         LOGV("VZ Debug: #tracks size from execute_with_tracking: [%lu], #dets: [%lu]", tracks.size(), track_indices.size());
       #endif
 
       for (const auto& track : tracks) {
+        if (matched_count == total_dets) break;
         if (track.size() < 5) {
           continue;
         }
@@ -678,7 +704,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
         float best_dist = std::numeric_limits<float>::max();
         int best_idx = -1;
 
-        for (int j = 0; j < track_indices.size(); j++) {    // associating unmatched detections with the tracking ids 
+        for (int j = 0; j < track_indices.size(); j++) {    // associating unmatched detections with the tracking ids
           if (matched_boxes[j]) {
             continue;
           }
@@ -704,13 +730,14 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
         }
 
         matched_boxes[best_idx] = true;
+        ++matched_count;
         result_boxes[result_idx].trackid = track_id;
         #ifdef DUMPBOX
           LOGV("VZ Debug: execute_with_tracking updated result_boxes[%d] with trackid = [%d]", result_idx, track_id);
         #endif
       }
 
-      generate_association_ids(image_buffer, result_boxes, width, height);
+      // execute_with_tracking only returns person and pet tracks, so skip pet-part association work.
       // #ifdef TEMPAVG
       //   #ifdef DUMPBOX
       //     LOGV("VZ Debug: # of boxes detected from detector execute_with_tracking: [%d]", box_info.size());
@@ -779,9 +806,7 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
             #endif
     //}
 
-	  if(!result_boxes.empty())
-		  sort(result_boxes.begin(),result_boxes.end(), &confidenceComparator);
-
+      // Filter first, then sort: avoids sorting boxes we are about to discard.
       result_boxes.erase(
         std::remove_if(result_boxes.begin(), result_boxes.end(),
           [this](const vizpet::BoundingBox& box){
@@ -789,6 +814,9 @@ bool PDTImpl::execute_with_tracking(char* image_buffer, int width, int height, i
                 || box.trackid == -1;
           }),
         result_boxes.end());
+
+	  if(!result_boxes.empty())
+		  sort(result_boxes.begin(),result_boxes.end(), &confidenceComparator);
 
     auto execute_finish = CURRENT_TIME;
     LG<<"VZ Debug: pdt Total execute_with_tracking frame="<<m_frame_number<<": time taken: "<<execute_finish - start_time <<" ms";
@@ -947,7 +975,7 @@ bool PDTImpl::execute_starttracking(char* image_buffer,
         return false;
     }
     int n_boxes = get_n_boxes();
-    std::vector<vizpet::BoundingBox> box_info = getresultboxes();
+    const std::vector<vizpet::BoundingBox>& box_info = getresultboxes();
     if(!box_info.size()){
       #ifdef DUMPBOX
         LOGV("VZ Debug No boxes are detected for tracking");
@@ -1108,7 +1136,7 @@ bool PDTImpl::execute_keeptracking(char* image_buffer, int image_rotation, trkRe
         return false;
     }
     int n_boxes = get_n_boxes();
-    std::vector<vizpet::BoundingBox> box_info = getresultboxes();
+    const std::vector<vizpet::BoundingBox>& box_info = getresultboxes();
     if(!box_info.size()){
         LG<<"No boxes are detected for tracking";
         return false;

@@ -2,7 +2,6 @@
 #include "Utilities.hpp"
 #include "Association.hpp"
 #include <algorithm>
-#include <unordered_map>
 #include <chrono>
 #include "logger/logger.hpp"
 
@@ -20,78 +19,71 @@ OCSort::OCSort(float det_thresh_, int max_age_, int min_hits_,
     trackers.clear();
     frame_count = 0;
 
-    // Set up association functions
-    std::unordered_map<std::string, AssociationFunc> ASSO_FUNCS = {
-        {"iou", iou_batch},
-        {"giou", giou_batch},
-        {"diou", diou_batch},
-        {"ciou", ciou_batch},
-        {"ct_dist", ct_dist}
-    };
-
-    asso_func = ASSO_FUNCS[asso_func_];
+    if (asso_func_ == "giou") {
+        asso_func = giou_batch;
+    } else if (asso_func_ == "diou") {
+        asso_func = diou_batch;
+    } else if (asso_func_ == "ciou") {
+        asso_func = ciou_batch;
+    } else if (asso_func_ == "ct_dist") {
+        asso_func = ct_dist;
+    } else {
+        asso_func = iou_batch;
+    }
 }
 
 std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_results,
                                                  const Eigen::Vector2f& img_info,
                                                  const Eigen::Vector2f& img_size) {
-    if (output_results.rows() == 0) {
-        return std::vector<Eigen::RowVectorXf>();
-    }
-    
     frame_count++;
-    
-    // Timing variables
-    auto frame_start_time = std::chrono::steady_clock::now();
-    auto phase_start_time = frame_start_time;
-    long long total_tracker_time_ms = 0;
-    long long phase_time_ms = 0;
-    
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Starting tracker update";
-    
-    // Phase 1: Post-process detections
-    phase_start_time = std::chrono::steady_clock::now();
-    Eigen::MatrixXf bboxes = output_results.leftCols(4);
-    Eigen::VectorXf scores = output_results.col(4);
-    
-    float img_h = img_info(0);
-    float img_w = img_info(1);
-    float scale = std::min(img_size(0) / img_h, img_size(1) / img_w);
-    
-    bboxes /= scale;
-    
-    Eigen::MatrixXf dets(output_results.rows(), 5);
-    dets.leftCols(4) = bboxes;
-    dets.col(4) = scores;
-    
-    // Split detections into high and low confidence
-    Eigen::MatrixXf dets_second;
-    Eigen::MatrixXf dets_first;
-    
-    for (int i = 0; i < dets.rows(); ++i) {
-        if (scores(i) > 0.1f && scores(i) < det_thresh) {
-            int new_row = dets_second.rows();
-            dets_second.conservativeResize(new_row + 1, 5);
-            dets_second.row(new_row) = dets.row(i);
-        } else if (scores(i) >= det_thresh) {
-            int new_row = dets_first.rows();
-            dets_first.conservativeResize(new_row + 1, 5);
-            dets_first.row(new_row) = dets.row(i);
+
+    Eigen::MatrixXf dets_first(0, 5);
+    Eigen::MatrixXf dets_second(0, 5);
+
+    const int det_count = output_results.rows();
+    if (det_count > 0) {
+        float img_h = img_info(0);
+        float img_w = img_info(1);
+        float scale = std::min(img_size(0) / img_h, img_size(1) / img_w);
+        float inv_scale = (scale > 0.0f) ? (1.0f / scale) : 1.0f;
+
+        dets_first.resize(det_count, 5);
+        dets_second.resize(det_count, 5);
+
+        int first_idx = 0;
+        int second_idx = 0;
+        for (int i = 0; i < det_count; ++i) {
+            const float score = output_results(i, 4);
+            Eigen::MatrixXf* target = nullptr;
+            int target_row = 0;
+
+            if (score > 0.1f && score < det_thresh) {
+                target = &dets_second;
+                target_row = second_idx++;
+            } else if (score >= det_thresh) {
+                target = &dets_first;
+                target_row = first_idx++;
+            }
+
+            if (target) {
+                (*target)(target_row, 0) = output_results(i, 0) * inv_scale;
+                (*target)(target_row, 1) = output_results(i, 1) * inv_scale;
+                (*target)(target_row, 2) = output_results(i, 2) * inv_scale;
+                (*target)(target_row, 3) = output_results(i, 3) * inv_scale;
+                (*target)(target_row, 4) = score;
+            }
         }
+
+        dets_first.conservativeResize(first_idx, Eigen::NoChange);
+        dets_second.conservativeResize(second_idx, Eigen::NoChange);
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 1 (Post-process detections): " << phase_time_ms << " ms";
-    
-    // Phase 2: Collect predictions and identify invalid trackers
-    phase_start_time = std::chrono::steady_clock::now();
+
     std::vector<int> to_del;
-    std::vector<Eigen::VectorXf> predictions;
-    
+    to_del.reserve(trackers.size());
+
     for (size_t i = 0; i < trackers.size(); ++i) {
         Eigen::VectorXf pos = trackers[i].predict();
-        predictions.push_back(pos);
-        
+
         if (pos.array().isNaN().any()) {
             to_del.push_back(i);
         }
@@ -101,13 +93,18 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
     for (auto it = to_del.rbegin(); it != to_del.rend(); ++it) {
         trackers.erase(trackers.begin() + *it);
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 2 (Predictions): " << phase_time_ms << " ms";
-    
-    // Phase 3: Get predicted locations from existing trackers
-    phase_start_time = std::chrono::steady_clock::now();
-    Eigen::MatrixXf trks = Eigen::MatrixXf::Zero(trackers.size(), 5);
+
+    const int n_trk = static_cast<int>(trackers.size());
+    cached_trks_.resize(n_trk, 5);
+    cached_velocities_.resize(n_trk, 2);
+    cached_last_boxes_.resize(n_trk, 5);
+    cached_k_observations_.resize(n_trk, 5);
+
+    Eigen::MatrixXf& trks = cached_trks_;
+    Eigen::MatrixXf& velocities = cached_velocities_;
+    Eigen::MatrixXf& last_boxes = cached_last_boxes_;
+    Eigen::MatrixXf& k_observations = cached_k_observations_;
+
     for (size_t i = 0; i < trackers.size(); ++i) {
         Eigen::Vector4f state = trackers[i].get_state();
         trks(i, 0) = state(0);
@@ -116,16 +113,7 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
         trks(i, 3) = state(3);
         trks(i, 4) = 0.0f;
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 3 (Get predictions): " << phase_time_ms << " ms";
-    
-    // Phase 4: Collect velocities and observations
-    phase_start_time = std::chrono::steady_clock::now();
-    Eigen::MatrixXf velocities(trackers.size(), 2);
-    Eigen::MatrixXf last_boxes(trackers.size(), 5);
-    Eigen::MatrixXf k_observations(trackers.size(), 5);
-    
+
     for (size_t i = 0; i < trackers.size(); ++i) {
         velocities(i, 0) = trackers[i].velocity(0);
         velocities(i, 1) = trackers[i].velocity(1);
@@ -138,29 +126,19 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
             k_observations(i, j) = k_obs(j);
         }
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 4 (Collect data): " << phase_time_ms << " ms";
-    
-    // Phase 5: First round of association
-    phase_start_time = std::chrono::steady_clock::now();
+
     std::vector<std::vector<int>> matched;
     std::vector<int> unmatched_dets;
     std::vector<int> unmatched_trks;
-    
+
     std::tie(matched, unmatched_dets, unmatched_trks) = associate(
         dets_first, trks, iou_threshold, velocities, k_observations, inertia);
-    
+
     for (const auto& m : matched) {
         Eigen::VectorXf tmp_bbox = dets_first.row(m[0]).transpose();
         trackers[m[1]].update(&tmp_bbox);
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 5 (First association): " << phase_time_ms << " ms";
-    
-    // Phase 6: Second round of association by OCR (BYTE)
-    phase_start_time = std::chrono::steady_clock::now();
+
     if (use_byte && dets_second.rows() > 0 && !unmatched_trks.empty()) {
         Eigen::MatrixXf u_trks(unmatched_trks.size(), trks.cols());
         for (size_t i = 0; i < unmatched_trks.size(); ++i) {
@@ -169,7 +147,8 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
         
         Eigen::MatrixXf iou_left = asso_func(dets_second, u_trks);
         
-        if (iou_left.maxCoeff() > iou_threshold) {
+        if (iou_left.rows() > 0 && iou_left.cols() > 0 &&
+            iou_left.maxCoeff() > iou_threshold) {
             Eigen::MatrixXf cost_matrix = -iou_left;
             std::vector<std::vector<int>> matched_indices = linear_assignment(cost_matrix);
             
@@ -196,12 +175,7 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
             unmatched_trks = tmp_res;
         }
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 6 (Second association): " << phase_time_ms << " ms";
-    
-    // Phase 7: Re-association for remaining unmatched
-    phase_start_time = std::chrono::steady_clock::now();
+
     if (!unmatched_dets.empty() && !unmatched_trks.empty()) {
         Eigen::MatrixXf left_dets(unmatched_dets.size(), 5);
         for (size_t i = 0; i < unmatched_dets.size(); ++i) {
@@ -215,7 +189,8 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
         
         Eigen::MatrixXf iou_left = asso_func(left_dets, left_trks);
         
-        if (iou_left.maxCoeff() > iou_threshold) {
+        if (iou_left.rows() > 0 && iou_left.cols() > 0 &&
+            iou_left.maxCoeff() > iou_threshold) {
             Eigen::MatrixXf cost_matrix = -iou_left;
             std::vector<std::vector<int>> rematched_indices = linear_assignment(cost_matrix);
             
@@ -256,34 +231,23 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
             unmatched_trks = tmp_res;
         }
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 7 (Re-association): " << phase_time_ms << " ms";
-    
-    // Phase 8: Update unmatched trackers
-    phase_start_time = std::chrono::steady_clock::now();
+
     for (int m : unmatched_trks) {
         trackers[m].update(nullptr);
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 8 (Update unmatched): " << phase_time_ms << " ms";
-    
-    // Phase 9: Create new trackers for unmatched detections
-    phase_start_time = std::chrono::steady_clock::now();
+
+    if (!unmatched_dets.empty()) {
+        trackers.reserve(trackers.size() + unmatched_dets.size());
+    }
     for (int i : unmatched_dets) {
         Eigen::VectorXf tmp_bbox = dets_first.row(i).transpose();
         KalmanBoxTracker trk(tmp_bbox, delta_t);
         trackers.push_back(trk);
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 9 (Create new trackers): " << phase_time_ms << " ms";
-    
-    // Phase 10: Collect results
-    phase_start_time = std::chrono::steady_clock::now();
+
     std::vector<Eigen::RowVectorXf> ret;
-    for (int i = trackers.size() - 1; i >= 0; --i) {
+    ret.reserve(trackers.size());
+    for (int i = static_cast<int>(trackers.size()) - 1; i >= 0; --i) {
         Eigen::Vector4f d;
         
         if (trackers[i].last_observation.sum() < 0) {
@@ -304,12 +268,6 @@ std::vector<Eigen::RowVectorXf> OCSort::update(const Eigen::MatrixXf& output_res
             trackers.erase(trackers.begin() + i);
         }
     }
-    phase_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - phase_start_time);
-    total_tracker_time_ms += phase_time_ms;
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - Phase 10 (Collect results): " << phase_time_ms << " ms";
-    
-    long long frame_total_time_ms = TIME_IN_MILLISECONDS(std::chrono::steady_clock::now() - frame_start_time);
-    LG << "OCSORT_DEBUG: Frame " << frame_count << " - TOTAL TRACKER TIME: " << total_tracker_time_ms << " ms (Measured), " << frame_total_time_ms << " ms (Actual)";
     
     return ret;
 }
@@ -370,7 +328,9 @@ std::vector<Eigen::RowVectorXf> OCSort::update_public(const Eigen::MatrixXf& det
     
     // Phase 3: Get predicted locations from existing trackers
     phase_start_time = std::chrono::steady_clock::now();
-    Eigen::MatrixXf trks = Eigen::MatrixXf::Zero(trackers.size(), 5);
+    const int n_trk = static_cast<int>(trackers.size());
+    cached_trks_.resize(n_trk, 5);
+    Eigen::MatrixXf& trks = cached_trks_;
     for (size_t i = 0; i < trackers.size(); ++i) {
         Eigen::Vector4f state = trackers[i].get_state();
         trks(i, 0) = state(0);
@@ -385,9 +345,12 @@ std::vector<Eigen::RowVectorXf> OCSort::update_public(const Eigen::MatrixXf& det
     
     // Phase 4: Collect velocities and observations
     phase_start_time = std::chrono::steady_clock::now();
-    Eigen::MatrixXf velocities(trackers.size(), 2);
-    Eigen::MatrixXf last_boxes(trackers.size(), 5);
-    Eigen::MatrixXf k_observations(trackers.size(), 5);
+    cached_velocities_.resize(n_trk, 2);
+    cached_last_boxes_.resize(n_trk, 5);
+    cached_k_observations_.resize(n_trk, 5);
+    Eigen::MatrixXf& velocities = cached_velocities_;
+    Eigen::MatrixXf& last_boxes = cached_last_boxes_;
+    Eigen::MatrixXf& k_observations = cached_k_observations_;
     
     for (size_t i = 0; i < trackers.size(); ++i) {
         velocities(i, 0) = trackers[i].velocity(0);
@@ -496,6 +459,9 @@ std::vector<Eigen::RowVectorXf> OCSort::update_public(const Eigen::MatrixXf& det
     
     // Phase 7: Create new trackers for unmatched detections
     phase_start_time = std::chrono::steady_clock::now();
+    if (!unmatched_dets.empty()) {
+        trackers.reserve(trackers.size() + unmatched_dets.size());
+    }
     for (int i : unmatched_dets) {
         Eigen::VectorXf tmp_bbox = filtered_dets.row(i).transpose();
         KalmanBoxTracker trk(tmp_bbox, delta_t);
@@ -508,7 +474,8 @@ std::vector<Eigen::RowVectorXf> OCSort::update_public(const Eigen::MatrixXf& det
     // Phase 8: Collect results
     phase_start_time = std::chrono::steady_clock::now();
     std::vector<Eigen::RowVectorXf> ret;
-    for (int i = trackers.size() - 1; i >= 0; --i) {
+    ret.reserve(trackers.size());
+    for (int i = static_cast<int>(trackers.size()) - 1; i >= 0; --i) {
         Eigen::Vector4f d;
         
         if (trackers[i].last_observation.sum() > 0) {
