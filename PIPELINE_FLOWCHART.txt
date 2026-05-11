@@ -1,0 +1,328 @@
+================================================================================
+  PET DETECTOR PIPELINE — END-TO-END CONTROL FLOW
+  After modularization into vizpet::pdt_helpers (preproc, detector_helpers,
+  tracker_helpers, dump_utils)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+TOP-LEVEL: HOW A FRAME ENTERS THE ENGINE
+--------------------------------------------------------------------------------
+
++-------------------------------------------------------------------------+
+|  Java/JNI layer (Android)                                               |
+|    ObjectDetectorJNI.cpp  ->  pdt_wrapper.cpp  ->  pdt.cpp              |
+|                                                                         |
+|  Each video frame (NV21 buffer + width/height/rotation) arrives via     |
+|  one of three C++ entry points on PDTImpl:                              |
++--------------+------------------+---------------------+-----------------+
+               |                  |                     |
+               v                  v                     v
+   +-------------------+  +----------------------+  +-----------------------------+
+   | PDTImpl::execute  |  | PDTImpl::execute_    |  | PDTImpl::execute_           |
+   | (detect-only,     |  |   with_tracking      |  |   starttracking /           |
+   |  one frame)       |  | (detect + OCSort,    |  |   execute_keeptracking      |
+   |                   |  |  per-frame loop)     |  | (touch-driven tracker)      |
+   +---------+---------+  +----------+-----------+  +-------------+---------------+
+             |                       |                            |
+             +-----------------------+----------------------------+
+                                     |
+                                     v
+                  =======================================
+                  | Shared helpers in vizpet::pdt_helpers |
+                  |                                       |
+                  |   preproc.cpp                         |
+                  |   detector_helpers.cpp                |
+                  |   tracker_helpers.cpp                 |
+                  |   dump_utils.cpp                      |
+                  =======================================
+
+
+--------------------------------------------------------------------------------
+PATH A — PDTImpl::execute()  (detect-only)
+--------------------------------------------------------------------------------
+
+        +----------------------------------------------+
+        |  PDTImpl::execute(buf, w, h, rot, fmt)       |
+        +----------------------+-----------------------+
+                               |
+            +------------------+------------------+
+            | 1. lock execute_mtx                 |
+            | 2. check init_done && tagger != nul |
+            | 3. tagger->get_target_dimen(&th,&tw)|
+            +------------------+------------------+
+                               v
+        +----------------------------------------------+
+        |  pdth::preprocess_for_detector()             |
+        |  (preproc.cpp)                               |
+        |   |- NV12  -> nv_convert_resize_rotate()     |
+        |   |- NV21  -> vizpet_arm_neon::              |
+        |   |           nv21_resize_convert_rotate()   |
+        |   '- other -> get_bgr_mat_from_buffer()      |
+        |              + rotate_image()                |
+        +----------------------+-----------------------+
+                               v
+        +----------------------------------------------+
+        |  #ifdef DUMPBOX                              |
+        |   pdth::dump_raw_image()    [uod_original]   |
+        |   pdth::dump_nv21_buffer()  [uod_original_camera] |
+        +----------------------+-----------------------+
+                               v
+        +----------------------------------------------+
+        |  pdth::run_detector(*tagger, image, &ms)     |
+        |  (detector_helpers.cpp)                      |
+        |   |- tagger->get_boxes(image)   [timed]      |
+        |   '- for each hook:                          |
+        |        boxes = hook(boxes, {})               |
+        +----------------------+-----------------------+
+                               v
+                       +---------------+
+                       | boxes empty?  |
+                       +---+-------+---+
+                        no |   yes |
+                           v       v
+                  +-----------+  +------------------+
+                  | result_   |  | result_boxes.    |
+                  |  boxes =  |  |   clear()        |
+                  |  boxes    |  | return true      |
+                  +-----+-----+  +------------------+
+                        v
+        +----------------------------------------------+
+        |  PDTImpl::correct_roi_boxes()                |
+        |   '- pdth::correct_roi_boxes()               |
+        |       (preproc.cpp)                          |
+        |        '- for each box:                      |
+        |           pdth::rotation_corrected_roi() +   |
+        |           rescale to (w,h)                   |
+        +----------------------+-----------------------+
+                               v
+                         return true
+
+
+--------------------------------------------------------------------------------
+PATH B — PDTImpl::execute_with_tracking()  (detect + OCSort)
+--------------------------------------------------------------------------------
+
+        +--------------------------------------------------+
+        |  PDTImpl::execute_with_tracking(buf,w,h,rot,fmt) |
+        +-------------------------+------------------------+
+                                  |
+            +---------------------+----------------+
+            | 1. lock execute_tracking_mtx         |
+            | 2. init_done && tagger checks        |
+            | 3. m_frame_number++                  |
+            | 4. if no tracker yet: reset cnts,    |
+            |    clear movingAvgVec (TEMPAVG)      |
+            +---------------------+----------------+
+                                  v
+        +--------------------------------------------------+
+        |  pdth::preprocess_for_detector()  (same as Path A)|
+        +-------------------------+------------------------+
+                                  v
+        +--------------------------------------------------+
+        |  pdth::run_detector(*tagger, image, &det_ms)     |
+        |   accumulate g_detector_ewt_total_ms             |
+        +-------------------------+------------------------+
+                                  v
+                        +---------------------+
+                        | boxes.empty()?      |
+                        +----+-----------+----+
+                          no |       yes |
+                             v           v
+              +------------------+  +--------------------------+
+              | result_boxes =   |  | update_empty_execute_    |
+              |   boxes          |  |   tracker() lambda       |
+              | correct_roi_boxes|  |   '- pdth::update_       |
+              |                  |  |       tracker_empty()    |
+              +--------+---------+  | return false             |
+                       v            +--------------------------+
+        +--------------------------------------------------+
+        |  pdth::filter_indices_by_tag(box_info,           |
+        |                              {PET_ID, PERSON_ID})|
+        |   (tracker_helpers.cpp)                          |
+        +-------------------------+------------------------+
+                                  v
+                        +---------------------+
+                        | track_indices empty?|
+                        +----+-----------+----+
+                          no |       yes |
+                             v           v
+                    (continue)    +--------------------------+
+                                  | update_empty_execute_    |
+                                  |   tracker(); clear;      |
+                                  | return true              |
+                                  +--------------------------+
+                             v
+        +--------------------------------------------------+
+        |  if (!execute_ocsort_tracker)                    |
+        |    execute_ocsort_tracker = pdth::               |
+        |      make_ocsort_tracker(cfg{min_hits=1})        |
+        |   (tracker_helpers.cpp -> new ocsort::OCSort)    |
+        +-------------------------+------------------------+
+                                  v
+        +--------------------------------------------------+
+        |  pdth::build_dets_matrix(box_info, indices)      |
+        |   -> Eigen::MatrixXf (Nx5: l,t,r,b,score)        |
+        +-------------------------+------------------------+
+                                  v
+        +--------------------------------------------------+
+        |  execute_ocsort_tracker->update(dets, info, sz)  |
+        |   -> std::vector<Eigen::RowVectorXf> tracks      |
+        |   accumulate g_exec_with_tracking_total_ms       |
+        +-------------------------+------------------------+
+                                  v
+        +--------------------------------------------------+
+        |  for each track in tracks:                       |
+        |    int best = pdth::find_best_detection_         |
+        |      _for_track(tx,ty,bx,by, box_info,           |
+        |                  track_indices, matched)         |
+        |    result_boxes[track_indices[best]].trackid =   |
+        |      track_id                                    |
+        +-------------------------+------------------------+
+                                  v
+        +--------------------------------------------------+
+        |  #ifdef TEMPAVG                                  |
+        |   for each avg in movingAvgVec:                  |
+        |     avg.last_updated_frame = m_frame_number      |
+        |   if (frame % 10 == 0)                           |
+        |     PDTImpl::cleanup_moving_averages()           |
+        +-------------------------+------------------------+
+                                  v
+        +--------------------------------------------------+
+        |  result_boxes.erase_if(                          |
+        |   tag != PET && tag != PERSON || trackid == -1)  |
+        |  std::sort(result_boxes,                         |
+        |            pdth::confidence_comparator)          |
+        +-------------------------+------------------------+
+                                  v
+                            return true
+
+
+--------------------------------------------------------------------------------
+PATH C — execute_starttracking / execute_keeptracking  (touch-driven)
+--------------------------------------------------------------------------------
+
+   +------------------------------+         +-----------------------------+
+   | execute_starttracking(...)   | <======| user touch -> first call     |
+   |  |- inittracking()           |         +-----------------------------+
+   |  |   '- pdth::make_ocsort_   |
+   |  |      tracker(min_hits=3)  |
+   |  |- trackingstopped = false  |
+   |  '- store m_imgWidth/Height/ |
+   |     m_rotation/m_image_format|
+   +--------------+---------------+
+                  |
+                  v
+   +------------------------------+         +-----------------------------+
+   | execute(buf,w,h,rot,fmt)     | <======| every subsequent frame       |
+   |  (Path A — full detect)      |         | -> execute_keeptracking()   |
+   +--------------+---------------+         |    '- execute(...)          |
+                  |                         +-----------------------------+
+                  v
+   +----------------------------------------------------------------------+
+   |  static run_ocsort_and_fill_outroi(tracker, box_info, ...,           |
+   |                                    log_label)   (file-scope helper)  |
+   |  (pdt_impl.cpp — the de-duplicated former start/keep tracker block)  |
+   |                                                                      |
+   |   +--------------------------------------------------------------+   |
+   |   | Eigen::MatrixXf dets = pdth::build_dets_matrix(box_info)     |   |
+   |   | tracks = tracker.update(dets, info, size)        [timed]     |   |
+   |   |                                                              |   |
+   |   | for each track:                                              |   |
+   |   |   best_idx = pdth::find_best_detection_for_track(            |   |
+   |   |                tx,ty,bx,by, box_info)                        |   |
+   |   |   tag_class = pdth::class_id_to_tag_category(class_id)       |   |
+   |   |   outroi_info.Box[n] = { ID, score, rect, tag_class }        |   |
+   |   |   result_boxes[best_idx].trackid = track_id                  |   |
+   |   +--------------------------------------------------------------+   |
+   +--------------+-------------------------------------------------------+
+                  |
+                  v
+        m_frame_number++; trackingstarted = true (start path only)
+                  |
+                  v
+              return true
+              outroi_info  ------>  back to JNI / Java caller
+
+
+--------------------------------------------------------------------------------
+WHERE EACH HELPER MODULE SITS IN THE CALL GRAPH
+--------------------------------------------------------------------------------
+
+              +-------------------------------------+
+              |   PDTImpl methods (orchestrators)   |
+              +--------+---------+----------+-------+
+                       |         |          |
+            +----------v-+   +---v------+   |
+            | preproc.cpp|   | detector_|   |
+            |            |   | helpers  |   |
+            | preprocess_|   |          |   |
+            | for_       |   | run_     |   |
+            | detector() |   | detector |   |
+            |            |   |          |   |
+            | rotation_  |   | associate|   |
+            | corrected_ |   | _pet_face|   |
+            | roi()      |   | _eyes()  |   |
+            |            |   |          |   |
+            | correct_   |   | score_   |   |
+            | roi_boxes()|   | comparat |   |
+            +------------+   | confidenc|   |
+                             | comparat |   |
+                             +----------+   |
+                                            |
+                       +--------------------v-----------+
+                       |      tracker_helpers.cpp       |
+                       |                                |
+                       |  make_ocsort_tracker()         |
+                       |  update_tracker_empty()        |
+                       |  build_dets_matrix()           |
+                       |  filter_indices_by_tag()       |
+                       |  find_best_detection_for_track |
+                       |  class_id_to_tag_category()    |
+                       +--------------------------------+
+
+           +--------------------------------------------------+
+           |            dump_utils.cpp  (DUMPBOX side-channel)|
+           |                                                  |
+           |  dump_raw_image()                                |
+           |  dump_nv21_buffer()  [ANDROID_ARM_NEON only]     |
+           |  dump_boxes_on_image()                           |
+           |                                                  |
+           |  Called from PDTImpl methods inside              |
+           |  #ifdef DUMPBOX / #ifdef DUMPBOX1 blocks         |
+           +--------------------------------------------------+
+
+
+--------------------------------------------------------------------------------
+AFTER THE PIPELINE RETURNS
+--------------------------------------------------------------------------------
+
+   PDTImpl::result_boxes  <-- populated by Path A/B/C
+            |
+            v
+   +-------------------------+
+   | caller invokes          |
+   | PDTImpl::get_n_boxes()  |
+   | PDTImpl::get_box_info() |  <- copies into BoxInfo[] array
+   +------------+------------+     with tag mapping (5->TAG_PET,
+                |                    3->TAG_PETFACE, 6->TAG_PET_EYES,
+                v                    else fall-through)
+        JNI -> Java -> camera UI
+
+
+--------------------------------------------------------------------------------
+LIFECYCLE RESET HOOKS  (called between videos / on stop)
+--------------------------------------------------------------------------------
+
+  PDTImpl::reset_with_tracking()       -- frees execute_ocsort_tracker, clears
+                                          movingAvgVec, prints VIDEO_TOTAL_ms
+  PDTImpl::deinittracking()            -- frees ocsort_tracker (touch-mode)
+  PDTImpl::resettracking()             -- stops + frees ocsort_tracker
+  PDTImpl::stoptracking()              -- flips trackingstopped flag
+  PDTImpl::reset_execute_ocsort_tracker() [TEMPAVG]
+                                       -- full reset for execute_with_tracking
+
+
+================================================================================
+  END
+================================================================================
